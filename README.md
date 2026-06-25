@@ -8,6 +8,11 @@
 
 A WPF app for Windows to switch IP settings using presets.
 
+## Fork additions
+- Deprioritizes internal and virtual adapters at startup so physical Ethernet/Wi-Fi adapters are selected first more often.
+- Keeps internal and virtual adapters available in the adapter list for manual selection.
+- Adds tests for common internal and virtual adapter names such as vEthernet, Hyper-V, VMware, VirtualBox, WSL, Docker, Npcap Loopback, and TAP-Windows.
+
 ## Features
 - Switch between DHCP and static IP
 - Create, edit, duplicate, delete presets
@@ -68,6 +73,11 @@ Notes:
 ![スクリーンショット](ScreenShot/screenshot1.png)
 
 Windows で IP アドレス設定をプリセットから切り替える WPF アプリです。
+
+## Fork での追加点
+- 起動時に内部/仮想アダプタの優先度を下げ、物理 Ethernet / Wi-Fi アダプタが先に選ばれやすくしました。
+- 内部/仮想アダプタは一覧に残しているため、必要な場合は手動で選択できます。
+- vEthernet、Hyper-V、VMware、VirtualBox、WSL、Docker、Npcap Loopback、TAP-Windows などの判定テストを追加しました。
 
 ## 主な機能
 - DHCP / 固定 IP の切り替え
