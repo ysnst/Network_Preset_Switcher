@@ -418,6 +418,10 @@ public sealed class MainViewModel : ObservableObject
                 (adapter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
                  adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
                 !adapter.Description.Contains("bluetooth", StringComparison.OrdinalIgnoreCase))
+            .Select((adapter, index) => new { Adapter = adapter, Index = index })
+            .OrderBy(item => GetAdapterPriority(item.Adapter))
+            .ThenBy(item => item.Index)
+            .Select(item => item.Adapter)
             .Select(adapter => new AdapterViewModel(adapter))
             .ToList();
 
@@ -437,6 +441,34 @@ public sealed class MainViewModel : ObservableObject
 
         AddActivity(new ActivityItem(L("Msg.AdaptersRefreshedTitle"), LF("Msg.AdaptersRefreshedDetail", Adapters.Count)));
         ClearError();
+    }
+
+    internal static int GetAdapterPriority(NetworkInterface adapter)
+    {
+        ArgumentNullException.ThrowIfNull(adapter);
+
+        return IsInternalAdapterName(adapter.Name) || IsInternalAdapterName(adapter.Description) ? 1 : 0;
+    }
+
+    internal static bool IsInternalAdapterName(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var normalized = value.Trim();
+        return normalized.Contains("virtual", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("hyper-v", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("vethernet", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("vmware", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("virtualbox", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("wsl", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("docker", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("container", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("loopback", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("npcap", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains("tap-windows", StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnPresetsChanged(object? sender, NotifyCollectionChangedEventArgs e)
